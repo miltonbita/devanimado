@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Flor Perfeita</title>
+
+
+<style>
+body {
+    margin: 0;
+    background: #0f172a;
+    overflow: hidden;
+}
+
+/* caule */
+.flor {
+    position: absolute;
+    bottom: 0;
+    width: 6px;
+    height: 0;
+    background: #16a34a;
+    animation: crescer 2s forwards;
+}
+
+.petalas {
+    position: absolute;
+    top: -70px;
+    left: -35px;
+    width: 70px;
+    height: 70px;
+    transform: scale(0);
+    animation: abrir 1s forwards;
+    animation-delay: 2s;
+}
+
+.petala {
+    position: absolute;
+    width: 30px;
+    height: 40px;
+    background: pink;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform-origin: center bottom;
+}
+
+
+.petala:nth-child(1) { transform: translate(-50%, -100%) rotate(0deg); }
+.petala:nth-child(2) { transform: translate(-50%, -100%) rotate(72deg); }
+.petala:nth-child(3) { transform: translate(-50%, -100%) rotate(144deg); }
+.petala:nth-child(4) { transform: translate(-50%, -100%) rotate(216deg); }
+.petala:nth-child(5) { transform: translate(-50%, -100%) rotate(288deg); }
+
+.centro {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    background: #14b8a6;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+}
+
+@keyframes crescer {
+    to {
+        height: 150px;
+    }
+}
+
+@keyframes abrir {
+    to {
+        transform: scale(1);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<script>
+function criarFlor() {
+    const flor = document.createElement("div");
+    flor.classList.add("flor");
+
+    flor.style.left = Math.random() * window.innerWidth + "px";
+
+    const petalas = document.createElement("div");
+    petalas.classList.add("petalas");
+
+    for (let i = 0; i < 5; i++) {
+        const p = document.createElement("div");
+        p.classList.add("petala");
+        petalas.appendChild(p);
+    }
+
+    const centro = document.createElement("div");
+    centro.classList.add("centro");
+
+    petalas.appendChild(centro);
+    flor.appendChild(petalas);
+    document.body.appendChild(flor);
+
+    setTimeout(() => flor.remove(), 6000);
+}
+
+setInterval(criarFlor, 700);
+</script>
+
+</body>
+</html>
