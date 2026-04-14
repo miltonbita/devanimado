@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Para Ti </title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+
+.caixa {
+    width: 200px;
+    height: 150px;
+    position: absolute;
+    bottom: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: subir 2s ease-out forwards;
+}
+
+@keyframes subir {
+    to {
+        bottom: 40%;
+        opacity: 1;
+    }
+}
+
+.inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    cursor: pointer;
+    perspective: 1000px;
+}
+
+.tampa {
+    width: 100%;
+    height: 50%;
+    background: #ff4d6d;
+    position: absolute;
+    top: 0;
+    border-radius: 10px 10px 0 0;
+    transform-origin: top;
+    transition: transform 1s;
+}
+
+.base {
+    width: 100%;
+    height: 100%;
+    background: #333;
+    border-radius: 10px;
+}
+
+.abrir .tampa {
+    transform: rotateX(-120deg);
+}
+
+.anel {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    text-align: center;
+    font-size: 60px;
+    opacity: 0;
+    transform: scale(0);
+    transition: 1s;
+}
+
+.abrir .anel {
+    opacity: 1;
+    transform: scale(1.2);
+}
+
+
+.texto {
+    position: absolute;
+    top: 70%;
+    width: 100%;
+    text-align: center;
+    font-size: 26px;
+    opacity: 0;
+    transition: 2s;
+}
+
+.mostrar {
+    opacity: 1;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fogos"></canvas>
+
+<div class="caixa">
+    <div class="inner" onclick="abrirCaixa()">
+        <div class="tampa"></div>
+        <div class="base"></div>
+        <div class="anel">💍</div>
+    </div>
+</div>
+
+<div id="texto" class="texto">
+Não é de ouro mas é de coração 
+</div>
+
+<script>
+
+const canvas = document.getElementById("fogos");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let fogos = [];
+
+function criarFogo() {
+    return {
+        x: Math.random() * canvas.width,
+        y: canvas.height,
+        speed: Math.random() * 5 + 5,
+        explode: false,
+        particles: []
+    };
+}
+
+function criarParticulas(x, y) {
+    let particles = [];
+    for (let i = 0; i < 50; i++) {
+        particles.push({
+            x: x,
+            y: y,
+            dx: (Math.random() - 0.5) * 5,
+            dy: (Math.random() - 0.5) * 5,
+            life: 100
+        });
+    }
+    return particles;
+}
+
+function animar() {
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    fogos.forEach((fogo, index) => {
+        if (!fogo.explode) {
+            fogo.y -= fogo.speed;
+
+            ctx.beginPath();
+            ctx.arc(fogo.x, fogo.y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = "white";
+            ctx.fill();
+
+            if (fogo.y < canvas.height / 2) {
+                fogo.explode = true;
+                fogo.particles = criarParticulas(fogo.x, fogo.y);
+            }
+        } else {
+            fogo.particles.forEach((p, i) => {
+                p.x += p.dx;
+                p.y += p.dy;
+                p.life--;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${Math.random() * 360},100%,50%)`;
+                ctx.fill();
+
+                if (p.life <= 0) {
+                    fogo.particles.splice(i, 1);
+                }
+            });
+
+            if (fogo.particles.length === 0) {
+                fogos.splice(index, 1);
+            }
+        }
+    });
+
+    requestAnimationFrame(animar);
+}
+
+animar();
+
+function abrirCaixa() {
+    document.querySelector(".inner").classList.add("abrir");
+    setInterval(() => {
+        fogos.push(criarFogo());
+    }, 500);
+
+ 
+    setTimeout(() => {
+        document.getElementById("texto").classList.add("mostrar");
+    }, 1200);
+}
+</script>
+
+</body>
+</html>

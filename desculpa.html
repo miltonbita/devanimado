@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Desculpa Princesa</title>
+<style>
+    body {
+        margin: 0;
+        background: black;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+
+    canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .mensagem {
+        position: absolute;
+        top: 50%;
+        width: 100%;
+        text-align: center;
+        color: #ff4d6d;
+        font-size: 40px;
+        font-weight: bold;
+        opacity: 0;
+        transform: translateY(-50%);
+        transition: 2s;
+    }
+
+    .mostrar {
+        opacity: 1;
+    }
+</style>
+</head>
+<body>
+
+<canvas id="fogos"></canvas>
+<div id="msg" class="mensagem">Desculpa, Princesa 💔</div>
+
+<script>
+const canvas = document.getElementById("fogos");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let fogos = [];
+
+function criarFogo() {
+    return {
+        x: Math.random() * canvas.width,
+        y: canvas.height,
+        radius: 2,
+        speed: Math.random() * 5 + 5,
+        explode: false,
+        particles: []
+    };
+}
+
+function criarParticulas(x, y) {
+    let particles = [];
+    for (let i = 0; i < 50; i++) {
+        particles.push({
+            x: x,
+            y: y,
+            dx: (Math.random() - 0.5) * 5,
+            dy: (Math.random() - 0.5) * 5,
+            life: 100
+        });
+    }
+    return particles;
+}
+
+function animar() {
+    ctx.fillStyle = "rgba(0,0,0,0.2)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    fogos.forEach((fogo, index) => {
+        if (!fogo.explode) {
+            fogo.y -= fogo.speed;
+
+            ctx.beginPath();
+            ctx.arc(fogo.x, fogo.y, fogo.radius, 0, Math.PI * 2);
+            ctx.fillStyle = "white";
+            ctx.fill();
+
+            if (fogo.y < canvas.height / 2) {
+                fogo.explode = true;
+                fogo.particles = criarParticulas(fogo.x, fogo.y);
+            }
+        } else {
+            fogo.particles.forEach((p, i) => {
+                p.x += p.dx;
+                p.y += p.dy;
+                p.life--;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = `hsl(${Math.random() * 360},100%,50%)`;
+                ctx.fill();
+
+                if (p.life <= 0) {
+                    fogo.particles.splice(i, 1);
+                }
+            });
+
+            if (fogo.particles.length === 0) {
+                fogos.splice(index, 1);
+            }
+        }
+    });
+
+    requestAnimationFrame(animar);
+}
+
+setInterval(() => {
+    fogos.push(criarFogo());
+}, 500);
+
+animar();
+
+// Mostrar mensagem depois de alguns segundos
+setTimeout(() => {
+    document.getElementById("msg").classList.add("mostrar");
+}, 4000);
+</script>
+
+</body>
+</html>
